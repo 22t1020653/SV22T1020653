@@ -1,0 +1,19 @@
+﻿@model SV22T1020653.Models.Sales.OrderViewInfo
+@{
+    Layout = null;
+}
+
+<div class="modal-header bg-danger text-white">
+    <h4 class="modal-title">Xác nhận xóa đơn hàng</h4>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+<form action="~/Order/Delete/@Model.OrderID" method="post">
+    <div class="modal-body">
+        <p>Bạn có chắc chắn muốn xóa đơn hàng <b>@Model.OrderID</b> của khách hàng <b>@Model.CustomerName</b> không?</p>
+        <p class="text-danger"><i>Lưu ý: Hành động này không thể hoàn tác!</i></p>
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+    </div>
+</form>

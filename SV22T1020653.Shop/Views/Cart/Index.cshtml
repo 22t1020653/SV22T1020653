@@ -1,0 +1,185 @@
+﻿@model IEnumerable<SV22T1020653.Models.Sales.OrderDetailViewInfo>
+@{
+    ViewBag.Title = "Giỏ hàng";
+}
+
+<div class="shop-container mt-4 mb-5">
+    @if (Model != null && Model.Any())
+    {
+        <div class="mb-3">
+            <a href="/" class="text-decoration-none text-muted small hover-shopee">
+                <i class="bi bi-chevron-left"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+
+        <h4 class="fw-bold mb-4"><i class="bi bi-cart3 me-2 text-shopee"></i> Giỏ hàng của bạn</h4>
+
+        @* Header *@
+        <div class="card border-0 shadow-sm rounded-1 mb-3 d-none d-lg-block">
+            <div class="card-body py-3 text-center text-muted small text-uppercase">
+                <div class="row align-items-center">
+                    <div class="col-lg-1"><input type="checkbox" class="form-check-input" id="selectAll"></div>
+                    <div class="col-lg-4 text-start ps-4">Sản phẩm</div>
+                    <div class="col-lg-2">Đơn giá</div>
+                    <div class="col-lg-2">Số lượng</div>
+                    <div class="col-lg-2">Số tiền</div>
+                    <div class="col-lg-1"></div>
+                </div>
+            </div>
+        </div>
+
+        @* Danh sách sản phẩm *@
+        <div id="cartItemsList">
+            @foreach (var item in Model)
+            {
+                <div class="card border-0 shadow-sm rounded-1 mb-2 cart-item-row"
+                     data-id="@item.ProductID"
+                     data-price="@item.SalePrice">
+                    <div class="card-body py-3">
+                        <div class="row align-items-center text-center">
+                            <div class="col-lg-1">
+                                <input type="checkbox" class="form-check-input item-checkbox shadow-none cursor-pointer"
+                                       value="@item.ProductID" onchange="calculateCartTotal()">
+                            </div>
+                            <div class="col-lg-4 text-start ps-4">
+                                <div class="d-flex align-items-center">
+                                    <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                         class="rounded border" style="width: 60px; height: 60px; object-fit: contain;">
+                                    <div class="ms-3">
+                                        <a href="/Product/Detail/@item.ProductID" class="text-decoration-none text-dark small fw-bold">@item.ProductName</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 small">@item.SalePrice.ToString("N0")đ</div>
+                            <div class="col-lg-2">
+                                <div class="quantity-group mx-auto d-flex" style="width: 100px; height: 32px;">
+                                    <button class="btn-qty" onclick="updateCartQty(@item.ProductID, -1)">-</button>
+                                    <input type="number" class="input-qty text-center border-0 flex-grow-1"
+                                           value="@item.Quantity" readonly id="cart_qty_@item.ProductID">
+                                    <button class="btn-qty" onclick="updateCartQty(@item.ProductID, 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="col-lg-2 fw-bold text-shopee item-total-val" data-val="@(item.Quantity* item.SalePrice)">
+                                @((item.Quantity * item.SalePrice).ToString("N0"))đ
+                            </div>
+                            <div class="col-lg-1">
+                                <a href="javascript:void(0)" onclick="confirmDelete(@item.ProductID)" class="text-muted"><i class="bi bi-trash3"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* Thanh thanh toán cố định *@
+        <div class="card border-0 shadow sticky-bottom mt-4 rounded-1">
+            <div class="card-body py-3 px-4">
+                <div class="row align-items-center">
+                    <div class="col-6">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="selectAllBottom">
+                            <label class="form-check-label small cursor-pointer" for="selectAllBottom">Chọn tất cả (@Model.Count())</label>
+                        </div>
+                    </div>
+                    <div class="col-6 d-flex align-items-center justify-content-end gap-3">
+                        <div class="text-end">
+                            <div class="small text-muted">Tổng thanh toán (<span id="selectedCount" class="text-shopee fw-bold">0</span> sản phẩm):</div>
+                            <div class="fs-4 fw-bold text-shopee" id="grandTotal">0đ</div>
+                        </div>
+                        <button type="button" onclick="checkoutSelected()" id="btnCheckout" class="btn btn-shopee px-5 py-2 fw-bold shadow-sm" disabled>
+                            Mua hàng
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 bg-white shadow-sm rounded">
+            <i class="bi bi-cart-x fs-1 text-muted opacity-25"></i>
+            <p class="mt-3 text-muted">Giỏ hàng trống.</p>
+            <a href="/" class="btn btn-shopee px-5 mt-2 py-2 fw-bold">Mua sắm ngay</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Hàm tính tổng tiền và cập nhật nút Mua hàng
+        function calculateCartTotal() {
+            let total = 0;
+            let count = 0;
+
+            document.querySelectorAll('.cart-item-row').forEach(row => {
+                const checkbox = row.querySelector('.item-checkbox');
+                if (checkbox.checked) {
+                    const price = parseFloat(row.getAttribute('data-price'));
+                    const qty = parseInt(row.querySelector('.input-qty').value);
+                    total += price * qty;
+                    count++;
+                }
+            });
+
+            document.getElementById('grandTotal').innerText = total.toLocaleString('vi-VN') + 'đ';
+            document.getElementById('selectedCount').innerText = count;
+
+            // Disable nút nếu không chọn gì
+            const btn = document.getElementById('btnCheckout');
+            btn.disabled = count === 0;
+        }
+
+        // Xử lý nút Mua hàng (Chỉ mua món được chọn)
+        function checkoutSelected() {
+            const selectedIds = [];
+            document.querySelectorAll('.item-checkbox:checked').forEach(cb => {
+                selectedIds.push(cb.value);
+            });
+
+            if (selectedIds.length > 0) {
+                // Chuyển hướng sang trang Checkout kèm theo danh sách ID
+                // Chúng ta dùng tham số "from=cart" để báo cho OrderController biết cần xóa những món này sau khi đặt xong
+                window.location.href = '/Order/Checkout?ids=' + selectedIds.join(',') + '&from=cart';
+            }
+        }
+
+        // Đồng bộ chọn tất cả
+        document.getElementById('selectAll')?.addEventListener('change', function() {
+            const checked = this.checked;
+            document.querySelectorAll('.item-checkbox').forEach(cb => cb.checked = checked);
+            document.getElementById('selectAllBottom').checked = checked;
+            calculateCartTotal();
+        });
+
+        document.getElementById('selectAllBottom')?.addEventListener('change', function() {
+            const checked = this.checked;
+            document.querySelectorAll('.item-checkbox').forEach(cb => cb.checked = checked);
+            document.getElementById('selectAll').checked = checked;
+            calculateCartTotal();
+        });
+
+        // Hàm cập nhật số lượng (AJAX)
+        async function updateCartQty(id, delta) {
+            const input = document.getElementById(`cart_qty_${id}`);
+            let newQty = parseInt(input.value) + delta;
+            if (newQty <= 0) return;
+
+            try {
+                const response = await fetch('/Cart/UpdateQuantity', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ id: id, quantity: newQty })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    input.value = newQty;
+                    // Cập nhật text thành tiền của dòng đó
+                    const row = input.closest('.cart-item-row');
+                    const price = parseFloat(row.getAttribute('data-price'));
+                    row.querySelector('.item-total-val').innerText = (price * newQty).toLocaleString('vi-VN') + 'đ';
+                    calculateCartTotal();
+                }
+            } catch (e) { console.error(e); }
+        }
+    </script>
+}

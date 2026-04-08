@@ -1,0 +1,152 @@
+﻿@model IEnumerable<SV22T1020653.Models.Sales.OrderDetailViewInfo>
+@using SV22T1020653.BusinessLayers
+@using SV22T1020653.Shop
+@{
+    ViewBag.Title = "Thanh toán";
+    decimal totalOrder = Model.Sum(x => x.Quantity * x.SalePrice);
+
+    // Lấy thông tin người dùng từ Cookie
+    var userData = User.GetUserData();
+}
+
+<div class="shop-container mt-4 mb-5">
+    <div class="mb-3">
+        <a href="/Cart" class="text-decoration-none text-muted small hover-shopee">
+            <i class="bi bi-chevron-left"></i> Quay lại giỏ hàng
+        </a>
+    </div>
+
+    <h4 class="fw-bold mb-4 text-uppercase fs-5"><i class="bi bi-credit-card me-2"></i> Thanh toán</h4>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger shadow-sm border-0 mb-4">
+            @Html.ValidationSummary(false, "", new { @class = "small mb-0" })
+        </div>
+    }
+
+    @* BAO QUANH CẢ ROW BẰNG FORM ĐỂ NÚT BẤM CỘT PHẢI VẪN SUBMIT ĐƯỢC DỮ LIỆU CỘT TRÁI *@
+    <form id="frmCheckoutConfirm" action="~/Order/PlaceOrder" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="from" value="@Context.Request.Query["from"]" />
+
+        <div class="row">
+            @* CỘT TRÁI: THÔNG TIN NHẬN HÀNG *@
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-1 mb-3">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-4 border-bottom pb-2 text-primary">Thông tin nhận hàng</h6>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Họ và tên người nhận</label>
+                                <input type="text" name="receiverName"
+                                       class="form-control shadow-none"
+                                       value="@(ViewBag.ReceiverName ?? userData?.DisplayName)"
+                                       placeholder="Nhập họ tên" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Số điện thoại</label>
+                                <input type="tel" name="receiverPhone"
+                                       class="form-control shadow-none"
+                                       value="@(ViewBag.ReceiverPhone ?? userData?.Phone)"
+                                       placeholder="Nhập số điện thoại" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Tỉnh / Thành phố</label>
+                            <select name="deliveryProvince" class="form-select shadow-none" required>
+                                <option value="">-- Chọn Tỉnh/Thành phố --</option>
+                                @if (ViewBag.Provinces != null)
+                                {
+                                    foreach (var item in (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Provinces)
+                                    {
+                                        <option value="@item.Text" selected="@(item.Text == (string)ViewBag.DeliveryProvince)">
+                                            @item.Text
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Địa chỉ nhận hàng chi tiết</label>
+                            <textarea name="deliveryAddress"
+                                      class="form-control shadow-none"
+                                      rows="3"
+                                      placeholder="Số nhà, tên đường, phường/xã..."
+                                      required>@ViewBag.DeliveryAddress</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* CỘT PHẢI: TÓM TẮT & NÚT ĐẶT HÀNG *@
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-1">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-4 border-bottom pb-2">Sản phẩm thanh toán</h6>
+
+                        <div class="checkout-items mb-4" style="max-height: 300px; overflow-y: auto;">
+                            @foreach (var item in Model)
+                            {
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="position-relative">
+                                        <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                             class="rounded border"
+                                             style="width: 50px; height: 50px; object-fit: cover;"
+                                             onerror="this.src='/images/products/nophoto.png';">
+
+                                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary border border-light">
+                                            @item.Quantity
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow-1 ms-4">
+                                        <div class="small fw-bold text-truncate" style="max-width: 180px;">@item.ProductName</div>
+                                        <div class="small text-muted">@item.SalePrice.ToString("N0")đ</div>
+                                    </div>
+                                    <div class="small fw-bold text-dark">@((item.Quantity * item.SalePrice).ToString("N0"))đ</div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="border-top pt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">Tạm tính</span>
+                                <span class="small">@totalOrder.ToString("N0")đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted small">Phí vận chuyển</span>
+                                <span class="text-success small">Miễn phí</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="fw-bold fs-5">Tổng thanh toán</span>
+                                <span class="fw-bold fs-4" style="color: #ee4d2d;">@totalOrder.ToString("N0")đ</span>
+                            </div>
+
+                            @* NÚT XÁC NHẬN ĐẶT HÀNG NẰM DƯỚI TỔNG THANH TOÁN *@
+                            <button type="submit" class="btn btn-lg w-100 py-3 fw-bold text-uppercase text-white"
+                                    style="background-color: #ee4d2d; border: none; border-radius: 2px;">
+                                Xác nhận đặt hàng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('frmCheckoutConfirm').addEventListener('submit', function (e) {
+            const btn = this.querySelector('button[type="submit"]');
+            if (this.checkValidity()) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> ĐANG XỬ LÝ...';
+            }
+        });
+    </script>
+}

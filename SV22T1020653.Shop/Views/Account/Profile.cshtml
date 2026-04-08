@@ -1,0 +1,100 @@
+﻿@model SV22T1020653.Models.Partner.Customer
+@using SV22T1020653.BusinessLayers
+@{
+    ViewBag.Title = "Thông tin cá nhân - LITE SHOP";
+    ViewBag.ActiveTab = "Profile";
+}
+
+<div class="shop-container mt-4">
+    <div class="mb-4">
+        <a href="/" class="text-muted text-decoration-none small">
+            <i class="bi bi-chevron-left"></i> Quay lại trang chủ
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm overflow-hidden">
+                <div class="list-group list-group-flush">
+                    <a href="/Account/Profile"
+                       class="list-group-item list-group-item-action border-0 py-3 @(ViewBag.ActiveTab == "Profile" ? "active-profile-tab" : "")">
+                        <i class="bi bi-person me-2"></i> Thông tin cá nhân
+                    </a>
+                    <a href="/Account/ChangePassword"
+                       class="list-group-item list-group-item-action border-0 py-3 @(ViewBag.ActiveTab == "ChangePassword" ? "active-profile-tab" : "")">
+                        <i class="bi bi-shield-lock me-2"></i> Đổi mật khẩu
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">Thông tin cá nhân</h5>
+                    <hr class="text-muted opacity-25 mb-4">
+
+                    <form id="frmUpdateProfile" method="post" action="/Account/UpdateProfile">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row mb-4 align-items-center">
+                            <label class="col-sm-3 text-sm-end text-muted">Email</label>
+                            <div class="col-sm-8">
+                                <strong class="text-dark">@Model.Email</strong>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <label class="col-sm-3 text-sm-end text-muted pt-2">Họ và tên</label>
+                            <div class="col-sm-8">
+                                @* Thêm class is-invalid nếu trường CustomerName có lỗi *@
+                                <input type="text" name="CustomerName" value="@Model.CustomerName"
+                                       class="form-control shadow-none border-light-subtle @(ViewData.ModelState.ContainsKey("CustomerName") && ViewData.ModelState["CustomerName"].Errors.Count > 0 ? "is-invalid" : "")">
+
+                                @* Thông báo lỗi hiện ngay dưới ô input *@
+                                @Html.ValidationMessage("CustomerName", new { @class = "text-danger small mt-1 d-block" })
+                            </div>
+                        </div>
+
+                        <div class="row mb-4 align-items-center">
+                            <label class="col-sm-3 text-sm-end text-muted">Số điện thoại</label>
+                            <div class="col-sm-8">
+                                <input type="text" name="Phone" value="@Model.Phone" class="form-control shadow-none border-light-subtle">
+                            </div>
+                        </div>
+
+                        <div class="row mb-4 align-items-center">
+                            <label class="col-sm-3 text-sm-end text-muted">Tỉnh/Thành phố</label>
+                            <div class="col-sm-8">
+                                <select name="Province" class="form-select">
+                                    <option value="">-- Chọn Tỉnh/Thành phố --</option>
+                                    @foreach (var item in await SelectListHelper.Provinces())
+                                    {
+                                        <option value="@item.Value" selected="@(item.Value == Model.Province)">
+                                            @item.Text
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4 align-items-center">
+                            <label class="col-sm-3 text-sm-end text-muted">Địa chỉ</label>
+                            <div class="col-sm-8">
+                                <input type="text" name="Address" value="@Model.Address" class="form-control shadow-none border-light-subtle">
+                            </div>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-sm-3"></div>
+                            <div class="col-sm-8 d-flex gap-3">
+                                <button type="submit" class="btn btn-shopee px-5 py-2">Lưu</button>
+                                <a href="/" class="btn btn-outline-secondary px-4 py-2 border-light-subtle text-dark text-decoration-none">Hủy bỏ</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

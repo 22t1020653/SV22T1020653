@@ -1,0 +1,136 @@
+﻿@model SV22T1020653.Models.Catalog.ProductSearchInput
+@using SV22T1020653.Shop
+@{
+    ViewBag.Title = "Sản phẩm";
+}
+
+<div class="shop-container mt-4">
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-2">
+            @* Giảm padding để thanh tìm kiếm trông gọn hơn *@
+            @* Sử dụng POST để tránh lỗi 405 Method Not Allowed *@
+            <form id="formSearch" method="post" action="@Url.Content("~/Product/Search")"
+                  data-target="searchResult" onsubmit="doSearch(1); return false;">
+
+                @* THANH TÌM KIẾM HỢP NHẤT *@
+                <div class="d-flex align-items-center search-wrapper-shopee" style="height: 40px;">
+                    @* 1. Ô NHẬP TÊN - Chiếm toàn bộ không gian còn lại *@
+                    <input type="text" name="SearchValue"
+                           class="form-control shadow-none border-0 h-100 ps-3"
+                           placeholder="Tìm kiếm sản phẩm..." value="@Model.SearchValue">
+
+                    @* CỤM NÚT BẤM DỒN VỀ BÊN PHẢI *@
+                    <div class="d-flex h-100 ms-auto">
+                        @* 2. NÚT PHỄU (FILTER) *@
+                        <button class="btn btn-shopee-icon h-100 px-3"
+                                type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel"
+                                title="Lọc nâng cao">
+                            <i class="bi bi-funnel-fill"></i>
+                        </button>
+
+                        @* 3. NÚT TÌM KIẾM (ICON KÍNH LÚP) *@
+                        <button class="btn btn-shopee-icon h-100 px-3"
+                                type="button" onclick="doSearch(1)"
+                                title="Tìm kiếm">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                @* BẢNG LỌC NÂNG CAO (Collapse) *@
+                <div class="collapse mt-2" id="filterPanel">
+                    <div class="p-3 rounded-1 border-orange-dashed" style="background-color: var(--shopee-orange-light);">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted mb-1">Loại hàng</label>
+                                <select class="form-select shadow-none border-0" name="CategoryID">
+                                    <option value="0">-- Tất cả loại hàng --</option>
+                                    @foreach (var c in await SelectListHelper.Categories())
+                                    {
+                                        <option value="@c.Value" selected="@(c.Value == Model.CategoryID.ToString())">@c.Text</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-bold text-muted mb-1">Khoảng giá</label>
+                                <div class="input-group">
+                                    <input type="text" name="MinPrice" class="form-control money-input text-center border-0 shadow-none" placeholder="Từ" value="@(Model.MinPrice > 0 ? Model.MinPrice.ToString("N0") : "")">
+                                    <span class="input-group-text bg-transparent border-0 text-muted small">-</span>
+                                    <input type="text" name="MaxPrice" class="form-control money-input text-center border-0 shadow-none" placeholder="Đến" value="@(Model.MaxPrice > 0 ? Model.MaxPrice.ToString("N0") : "")">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="button" onclick="doSearch(1)" class="btn btn-shopee w-100 fw-bold py-2 shadow-sm text-uppercase">
+                                    Áp dụng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* KẾT QUẢ TÌM KIẾM *@
+    <div id="searchResult" class="product-listing-wrapper">
+        <div class="text-center py-5">
+            <div class="spinner-border text-shopee" role="status"></div>
+            <p class="mt-2 text-muted small">Đang tải dữ liệu sản phẩm...</p>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        :root {
+            --shopee-orange: #ee4d2d;
+            --shopee-orange-dark: #d73211;
+            --shopee-orange-light: #fff9f8;
+        }
+
+        /* Khung bao ngoài có viền cam bo góc */
+        .search-wrapper-shopee {
+            border: 2px solid var(--shopee-orange);
+            border-radius: 4px;
+            overflow: hidden; /* Đảm bảo các nút không bị lòi ra ngoài góc bo */
+            background-color: #fff;
+        }
+
+        /* Nút icon màu cam, chữ trắng */
+        .btn-shopee-icon {
+            background-color: var(--shopee-orange) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.1s;
+        }
+
+            .btn-shopee-icon:hover {
+                background-color: var(--shopee-orange-dark) !important;
+            }
+
+            /* Vạch ngăn mờ giữa 2 icon nút bấm */
+            .btn-shopee-icon + .btn-shopee-icon {
+                border-left: 1px solid rgba(255, 255, 255, 0.2) !important;
+            }
+
+        .border-orange-dashed {
+            border: 1px dashed var(--shopee-orange) !important;
+        }
+
+        .text-shopee {
+            color: var(--shopee-orange) !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            doSearch(1);
+        });
+    </script>
+}

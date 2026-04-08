@@ -1,0 +1,315 @@
+﻿/* --- BIẾN TOÀN CỤC (SHOPEE MODERN STYLE) --- */
+:root {
+    --shopee-orange: #ee4d2d;
+    --shopee-orange-dark: #d73211;
+    --shopee-orange-light: #fff9f8;
+    --white: #ffffff;
+    --bg-light: #f5f5f5;
+    --text-main: #222222;
+    --text-muted: #757575;
+    --border-input: #dbdbdb;
+    --border-light: #ececec;
+    /* Shadows */
+    --shadow-sm: 0 1px 1px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-hover: 0 0.125rem 1.25rem 0 rgba(0,0,0,0.1);
+    /* Radius */
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --shop-max-width: 1200px;
+}
+
+/* --- TÙY CHỈNH LAYOUT CHUNG --- */
+body {
+    background-color: var(--bg-light);
+    font-family: "Helvetica Neue", Helvetica, Arial, "Roboto", sans-serif;
+    color: var(--text-main);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.shop-container, .container {
+    max-width: var(--shop-max-width) !important;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* --- RESET & UTILITIES --- */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+.d-none {
+    display: none !important;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.text-shopee {
+    color: var(--shopee-orange) !important;
+}
+
+/* --- HEADER & NAVBAR --- */
+.navbar-shopee {
+    background-color: var(--shopee-orange) !important;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    padding: 0.8rem 0;
+    box-shadow: var(--shadow-sm);
+}
+
+    .navbar-shopee .nav-link,
+    .navbar-shopee .navbar-brand,
+    .navbar-shopee .bi {
+        color: var(--white) !important;
+        transition: opacity 0.25s ease;
+    }
+
+        .navbar-shopee .nav-link:hover {
+            opacity: 0.8;
+        }
+
+/* --- THANH TÌM KIẾM (FILTER BAR) --- */
+#formSearch .card {
+    border-radius: var(--radius-sm);
+    border: none;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 20px;
+}
+
+.custom-input,
+#formSearch .form-select,
+#formSearch .form-control,
+#formSearch .btn-shopee {
+    height: 42px !important; /* Tăng nhẹ chiều cao cho hiện đại */
+    border-radius: var(--radius-sm) !important;
+    font-size: 0.95rem !important;
+    border: 1px solid var(--border-input) !important;
+    transition: border-color 0.2s;
+}
+
+    #formSearch .form-control:focus,
+    #formSearch .form-select:focus {
+        border-color: #999 !important;
+        box-shadow: none !important;
+        outline: none;
+    }
+
+.price-group .input-group-text {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 10px;
+    color: #bdbdbd;
+}
+
+/* --- NÚT BẤM CHUNG --- */
+.btn-shopee {
+    background-color: var(--shopee-orange) !important;
+    color: var(--white) !important;
+    border: 1px solid transparent !important;
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .btn-shopee:hover {
+        background-color: var(--shopee-orange-dark) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .btn-shopee:active {
+        transform: translateY(0);
+    }
+
+    .btn-shopee:disabled {
+        background-color: #f3f3f3 !important;
+        color: #ccc !important;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+/* --- GRID SẢN PHẨM & CARDS --- */
+.product-listing-wrapper .row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--white);
+    border: 1px solid transparent !important;
+    border-radius: var(--radius-sm);
+    transition: all 0.25s ease;
+    height: 100%;
+    position: relative;
+    top: 0;
+}
+
+    .product-card:hover {
+        top: -3px; /* Hiệu ứng nổi lên nhẹ */
+        box-shadow: var(--shadow-hover) !important;
+        border-color: var(--shopee-orange) !important;
+        z-index: 2;
+    }
+
+    .product-card .card-body {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+    }
+
+.product-name-full {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--text-main);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    min-height: 2.8em;
+    margin-bottom: 10px;
+    text-decoration: none;
+}
+
+/* --- BỘ CHỌN SỐ LƯỢNG & CARD FOOTER --- */
+.product-card .card-footer {
+    padding: 10px;
+    background: transparent;
+    border-top: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quantity-group {
+    border: 1px solid var(--border-light) !important;
+    border-radius: var(--radius-sm);
+    display: flex;
+    background: #fff;
+    align-items: center;
+}
+
+    .quantity-group .btn-qty {
+        width: 30px !important;
+        height: 30px !important;
+        background-color: #fff !important;
+        border: none !important;
+        color: #555 !important;
+        transition: background 0.2s;
+    }
+
+        .quantity-group .btn-qty:hover {
+            background-color: #f1f1f1 !important;
+            color: var(--shopee-orange) !important;
+        }
+
+    .quantity-group .input-qty {
+        border: none !important;
+        border-left: 1px solid var(--border-light) !important;
+        border-right: 1px solid var(--border-light) !important;
+        height: 30px !important;
+        width: 35px !important;
+        font-size: 0.85rem !important;
+        text-align: center;
+        outline: none;
+    }
+
+/* Nút thêm nhanh icon trên Card */
+.product-card .btn-add-cart {
+    flex: 1;
+    height: 32px !important;
+    border-radius: 2px !important;
+    font-size: 1.2rem !important;
+}
+
+/* --- PHÂN TRANG (PAGINATION) --- */
+.custom-pagination .page-item {
+    margin: 0 4px;
+}
+
+.custom-pagination .page-link {
+    color: var(--text-main);
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: var(--radius-sm) !important;
+    min-width: 38px;
+    text-align: center;
+}
+
+    .custom-pagination .page-link:hover {
+        background-color: var(--shopee-orange) !important;
+        color: var(--white) !important;
+    }
+
+.custom-pagination .page-item.active .page-link {
+    background-color: var(--shopee-orange) !important;
+    border-color: var(--shopee-orange) !important;
+    color: var(--white) !important;
+}
+
+/* --- ACCOUNT, MODAL & PROFILE --- */
+.account-box {
+    background: var(--white);
+    padding: 30px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+}
+
+    .account-box .form-control {
+        height: 48px;
+        border: 1px solid var(--border-input);
+        border-radius: var(--radius-sm);
+    }
+
+        .account-box .form-control:focus {
+            border-color: var(--shopee-orange) !important;
+            box-shadow: none !important;
+        }
+
+/* Profile Sidebar Tab */
+.active-profile-tab {
+    color: var(--shopee-orange) !important;
+    background-color: var(--shopee-orange-light) !important;
+    font-weight: 600;
+    border-left: 3px solid var(--shopee-orange) !important;
+    border-radius: 0 !important;
+}
+
+/* --- STICKY FOOTER CHO THANH TOÁN --- */
+.sticky-bottom {
+    position: sticky;
+    bottom: 0;
+    z-index: 1000;
+    background: var(--white);
+    padding: 15px 0;
+    border-top: 1px solid var(--border-light);
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+
+/* --- TYPOGRAPHY & RESET --- */
+h1, h2, h3, h4, h5, h6 {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+* {
+    text-transform: none !important;
+}
+.text-danger ul {
+    list-style-type: none; /* Mất dấu chấm */
+    padding: 0;
+    margin: 0;
+}

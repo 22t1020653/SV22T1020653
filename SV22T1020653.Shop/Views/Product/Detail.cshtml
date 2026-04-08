@@ -1,0 +1,142 @@
+﻿@model SV22T1020653.Models.Catalog.Product
+@{
+    ViewBag.Title = "Chi tiết sản phẩm";
+}
+
+<div class="container bg-white p-4 rounded shadow-sm mt-3">
+    <nav aria-label="breadcrumb" class="small mb-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Trang chủ</a></li>
+            <li class="breadcrumb-item active text-danger" aria-current="page">@Model.ProductName</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-5 text-center border-end">
+            <div class="p-2">
+                <img src="~/images/products/@(string.IsNullOrEmpty(Model.Photo) ? "nophoto.png" : Model.Photo)"
+                     class="img-fluid rounded shadow-sm" style="max-height: 400px; object-fit: contain;"
+                     onerror="this.src='/images/products/nophoto.png';">
+            </div>
+        </div>
+
+        <div class="col-md-7 ps-md-5">
+            <h2 class="fw-bold fs-3 mb-3">@Model.ProductName</h2>
+
+            <div class="bg-light p-3 my-3 rounded-2">
+                <h3 class="fw-bold mb-0" style="color: #ee4d2d;">@Model.Price.ToString("N0")đ</h3>
+            </div>
+
+            @* Bọc phần chọn số lượng và nút bấm vào một Form để xử lý Mua Ngay *@
+            <form action="/Cart/BuyNow" method="post">
+                <input type="hidden" name="id" value="@Model.ProductID" />
+
+                <div class="mt-4">
+                    <div class="row mb-2 small">
+                        <div class="col-3 text-muted">Đơn vị tính</div>
+                        <div class="col-9">@Model.Unit</div>
+                    </div>
+
+                    <div class="row mb-3 small align-items-start">
+                        <div class="col-3 text-muted">Mô tả</div>
+                        <div class="col-9 text-justify">
+                            @if (!string.IsNullOrEmpty(Model.ProductDescription))
+                            {
+                                @Model.ProductDescription
+                            }
+                            else
+                            {
+                                <span class="text-muted font-italic">Chưa có mô tả cho sản phẩm này.</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <div class="row mb-4 align-items-center small">
+                        <div class="col-3 text-muted">Số lượng</div>
+                        <div class="col-9">
+                            <div class="input-group quantity-picker">
+                                <button class="btn btn-outline-secondary shadow-none" type="button" onclick="updateQty(@Model.ProductID, -1)">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+
+                                @* Lưu ý: name="quantity" để khớp với tham số trong Controller *@
+                                <input type="number" name="quantity" id="qty_@Model.ProductID"
+                                       class="form-control text-center shadow-none" value="1" min="1" readonly>
+
+                                <button class="btn btn-outline-secondary shadow-none" type="button" onclick="updateQty(@Model.ProductID, 1)">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12 d-flex gap-3">
+                            @* Thêm vào giỏ vẫn dùng AJAX thông qua site.js *@
+                            <button type="button" onclick="addToCartWithQty(@Model.ProductID)"
+                                    class="btn btn-outline-shopee px-4 d-flex align-items-center justify-content-center"
+                                    style="height: 48px; min-width: 210px;">
+                                <i class="bi bi-cart-plus fs-5 me-2"></i>Thêm Vào Giỏ Hàng
+                            </button>
+
+                            @* Nút Mua Ngay thực hiện Submit Form để chuyển hướng trực tiếp *@
+                            <button type="submit"
+                                    class="btn btn-shopee px-4 text-white fw-bold d-flex align-items-center justify-content-center"
+                                    style="height: 48px; min-width: 120px;">
+                                Mua Ngay
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        :root {
+            --shopee-orange: #ee4d2d;
+        }
+
+        .quantity-picker {
+            width: 120px;
+            height: 32px;
+        }
+
+            .quantity-picker .btn {
+                padding: 0;
+                width: 32px;
+                height: 32px;
+                border: 1px solid rgba(0,0,0,.09) !important;
+                border-radius: 2px !important;
+            }
+
+            .quantity-picker input {
+                height: 32px;
+                border-top: 1px solid rgba(0,0,0,.09) !important;
+                border-bottom: 1px solid rgba(0,0,0,.09) !important;
+                border-left: none !important;
+                border-right: none !important;
+            }
+
+        .btn-outline-shopee {
+            color: var(--shopee-orange);
+            border: 1px solid var(--shopee-orange) !important;
+            background: rgba(238, 77, 45, 0.08);
+            border-radius: 2px !important;
+        }
+
+        .btn-shopee {
+            background-color: var(--shopee-orange);
+            border-radius: 2px !important;
+        }
+
+        .text-justify {
+            text-align: justify;
+            line-height: 1.6;
+        }
+    </style>
+}

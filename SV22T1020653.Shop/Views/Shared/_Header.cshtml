@@ -1,0 +1,75 @@
+﻿@using SV22T1020653.BusinessLayers
+@using SV22T1020653.Models
+@{
+    // Lấy dữ liệu giỏ hàng để hiển thị badge số lượng
+    var cart = ApplicationContext.GetSessionData<List<CartItem>>("SHOP_CART");
+    var count = cart?.Sum(x => x.Quantity) ?? 0;
+}
+
+<header class="sticky-top shadow-sm">
+    <nav class="navbar navbar-expand-sm navbar-shopee p-2">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand fw-bold fs-3 text-white me-4" href="/">
+                LITE SHOP
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <a class="nav-link position-relative p-2 text-white hover-opacity" href="/Cart" title="Giỏ hàng">
+                    <i class="bi bi-cart3 fs-4"></i>
+
+                    <span class="position-absolute badge rounded-pill bg-white text-danger shadow-sm badge-cart @(count == 0 ? "d-none" : "")"
+                          style="top:0; right:0; font-size: 10px;">
+                        @count
+                    </span>
+                </a>
+
+                <div id="userAccountZone">
+                    @if (User.Identity!.IsAuthenticated)
+                    {
+                        <div class="dropdown">
+                            <a class="nav-link dropdown-toggle fw-bold text-white d-flex align-items-center gap-2"
+                               href="#" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle fs-4"></i>
+                                <span class="small d-none d-md-inline">@User.GetUserData()?.DisplayName</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
+                                <li class="dropdown-header border-bottom mb-1 p-3">
+                                    <span class="text-muted small">Xin chào,</span>
+                                    <strong class="text-dark d-block">@User.GetUserData()?.DisplayName</strong>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="~/Account/Profile">
+                                        Thông tin cá nhân
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="~/Order/History">
+                                        Lịch sử mua hàng
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item py-2 text-danger hover-opacity-danger" href="~/Account/Logout">
+                                        Đăng xuất
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex gap-2">
+                            <a class="text-white hover-opacity text-decoration-none small fw-bold"
+                               href="~/Account/Login">Đăng nhập</a>
+
+                            <span class="text-white-50">|</span>
+
+                            <a class="text-white hover-opacity text-decoration-none small fw-bold"
+                               href="~/Account/Register">Đăng ký</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>

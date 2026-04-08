@@ -1,0 +1,165 @@
+﻿@model SV22T1020653.Models.Catalog.ProductSearchInput
+@{
+    ViewBag.Title = "Quản lý Mặt hàng";
+}
+
+@section PageToolBar {
+    <a href="~/Product/Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Bổ sung
+    </a>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form id="formSearch"
+              method="get"
+              action="~/Product/Search"
+              data-target="searchResult"
+              onsubmit="paginationSearch(event, this, 1)">
+
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Loại hàng</label>
+                    <select class="form-select" asp-for="CategoryID" asp-items="await SelectListHelper.Categories()">
+                        <option value="0">-- Tất cả --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">Nhà cung cấp</label>
+                    <select class="form-select" asp-for="SupplierID" asp-items="await SelectListHelper.Suppliers()">
+                        <option value="0">-- Tất cả --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Khoảng giá</label>
+                    <div class="input-group">
+                        <input type="text" asp-for="MinPrice" class="form-control money-input" placeholder="Từ" />
+                        <span class="input-group-text">-</span>
+                        <input type="text" asp-for="MaxPrice" class="form-control money-input" placeholder="Đến" />
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Tên mặt hàng</label>
+                    <div class="input-group">
+                        <input type="hidden" asp-for="PageSize" />
+                        <input type="text" asp-for="SearchValue" class="form-control"
+                               placeholder="Tên mặt hàng..." autofocus />
+
+                        <button class="btn btn-info d-flex align-items-center" type="submit">
+                            <i class="bi bi-search me-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="searchResult">
+    @* Kết quả từ Search.cshtml sẽ nạp vào đây *@
+</div>
+@section Scripts {
+    <script>
+        /**
+         * Hàm tìm kiếm phân trang chuẩn (Thuần Vanilla JS)
+         * Giữ nguyên cấu trúc gọi từ onsubmit của bạn
+         */
+        function paginationSearch(event, form, page) {
+            // 1. Chặn sự kiện submit mặc định của form
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
+
+            if (!form) return;
+
+            // 2. Lấy thông tin từ form
+            let url = form.getAttribute("action").replace(/^~/, "");
+            const targetId = form.getAttribute("data-target");
+            const method = form.getAttribute("method") || "GET";
+            const targetElement = document.getElementById(targetId);
+
+            // 3. Thu thập dữ liệu thủ công để làm sạch dấu phẩy (Fix lỗi bấm 2 lần)
+            const params = new URLSearchParams();
+            const inputs = form.querySelectorAll("input, select, textarea");
+
+            inputs.forEach(input => {
+                if (!input.name) return;
+
+                let value = input.value;
+
+                // Làm sạch dấu phẩy cho các ô tiền tệ trước khi gửi lên Server
+                if (input.name === "MinPrice" || input.name === "MaxPrice") {
+                    value = value.replace(/,/g, "").trim();
+                }
+
+                // Xử lý Checkbox/Radio
+                if ((input.type === "checkbox" || input.type === "radio") && !input.checked) {
+                    return;
+                }
+
+                params.append(input.name, value);
+            });
+
+            // Ghi đè tham số Page
+            params.set("Page", page);
+
+            // 4. Cấu hình Request
+            const isGet = method.toUpperCase() === "GET";
+            const requestUrl = isGet ? `${url}?${params.toString()}` : url;
+
+            const options = {
+                method: method.toUpperCase(),
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            };
+
+            if (!isGet) {
+                options.body = params;
+            }
+
+            // Hiển thị trạng thái đang tải
+            if (targetElement) {
+                targetElement.innerHTML = `
+                    <div class="text-center p-5">
+                        <div class="spinner-border text-info" role="status"></div>
+                        <p class="mt-2 text-muted">Đang tải danh sách sản phẩm...</p>
+                    </div>`;
+            }
+
+            // 5. Thực hiện Fetch
+            fetch(requestUrl, options)
+                .then(response => {
+                    if (!response.ok) throw new Error("Phản hồi từ Server không hợp lệ");
+                    return response.text();
+                })
+                .then(html => {
+                    if (targetElement) {
+                        targetElement.innerHTML = html;
+                    }
+                })
+                .catch(error => {
+                    console.error("Lỗi Fetch:", error);
+                    if (targetElement) {
+                        targetElement.innerHTML = "<div class='alert alert-danger'>Lỗi kết nối Server. Vui lòng thử lại.</div>";
+                    }
+                });
+        }
+
+        /**
+         * Tự động chạy khi trang nạp xong
+         */
+        document.addEventListener("DOMContentLoaded", function () {
+            const f = document.getElementById("formSearch");
+            if (f) {
+                // Đợi 200ms để đảm bảo các thành phần giao diện đã sẵn sàng
+                setTimeout(() => {
+                    paginationSearch(null, f, @Model.Page);
+                }, 200);
+            }
+        });
+    </script>
+}

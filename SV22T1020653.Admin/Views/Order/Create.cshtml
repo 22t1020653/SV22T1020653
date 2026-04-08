@@ -1,0 +1,268 @@
+﻿@using SV22T1020653.Models.Common
+@using SV22T1020653.BusinessLayers
+@model ProductSearchInput
+@{
+    ViewBag.Title = "Lập đơn hàng";
+}
+
+<div class="row">
+    <!-- Tìm kiếm & chọn mặt hàng -->
+    <div class="col-4">
+        <div class="card card-outline card-primary h-100">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-search"></i>
+                    Lựa chọn hàng cần bán
+                </h5>
+            </div>
+
+            <div class="card-body">
+                <!-- Search -->
+                <form id="formSearch"
+                      method="get"
+                      action="~/Order/SearchProduct"
+                      data-target="searchResult"
+                      onsubmit="paginationSearch(event, this, 1)">
+
+                    <div class="input-group">
+                        <input type="hidden" asp-for="PageSize"/>
+                        <input type="hidden" asp-for="CategoryID" />
+                        <input type="hidden" asp-for="SupplierID" />
+                        <input type="hidden" asp-for="MinPrice" />
+                        <input type="hidden" asp-for="MaxPrice" />
+
+                        <input class="form-control"
+                               name="searchValue"
+                               placeholder="Nhập tên mặt hàng cần tìm" autofocus />
+
+                        <button class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <!--Danh sách mặt hàng-->
+                <div id="searchResult"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Giỏ hàng và thông tin khách hàng -->
+    <div class="col-8">
+        <!-- Giỏ hàng -->
+        <div class="row">
+            <div class="col-12" id="cart">
+                
+            </div>
+        </div>
+        <!-- Thông tin khách hàng và nơi giao hàng -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="card card-outline card-info">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-person"></i>
+                            Thông tin khách hàng & nơi giao hàng
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <form method="post" onsubmit="createOrder(event, this)">
+                            @Html.AntiForgeryToken()
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label">Khách hàng</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" name="customerID" asp-items="await SelectListHelper.Customers()">
+                                        <option>-- Chọn khách hàng --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label">Tỉnh/thành</label>
+                                <div class="col-md-10">
+                                    <select class="form-select" name="province" asp-items="await SelectListHelper.Provinces()">
+                                        <option>-- Chọn Tỉnh/thành giao hàng --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label">Địa chỉ</label>
+                                <div class="col-md-10">
+                                    <textarea class="form-control" name="address"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="submit"class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i>
+                                    Lập đơn hàng
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            paginationSearch(null, document.getElementById("formSearch"), @Model.Page);
+            showCart();
+        });
+        //Lấy và hiển thị giỏ hàng
+                function showCart() {
+            fetch('/Order/ShowCart')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Lỗi khi tải giỏ hàng');
+                    }
+                    return response.text();
+                })
+                .then(data => {
+                    document.getElementById('cart').innerHTML = data;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('cart').innerHTML = 'Không thể tải giỏ hàng';
+                });
+        }
+        //Bổ sung hàng vào giỏ
+        function addCartItem(event, form) {
+            event.preventDefault(); // Ngăn submit form theo cách truyền thống
+
+            const formData = new FormData(form);
+
+            fetch('/Order/AddCartItem', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Lỗi khi gửi dữ liệu');
+                }
+                return response.json();
+            })
+            .then(result => {
+                if (result.code === 0) {
+                    alert(result.message); // Hiển thị lỗi
+                } else {
+                    showCart(); // Cập nhật lại giỏ hàng
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Có lỗi xảy ra khi thêm vào giỏ hàng');
+            });
+        }
+        //Xoá mặt hàng trong giỏ hàng
+                function deleteCartItem(productID) {
+            fetch('/Order/DeleteCartItem?productID=' + encodeURIComponent(productID), {
+                method: 'POST'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Lỗi khi xóa sản phẩm');
+                }
+                return response.text(); // hoặc .json() nếu API trả JSON
+            })
+            .then(() => {
+                showCart(); // Cập nhật lại giỏ hàng
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Không thể xóa sản phẩm khỏi giỏ hàng');
+            });
+        }
+        //Xoá giỏ hàng
+                function clearCart() {
+            fetch('/Order/ClearCart', {
+                method: 'POST'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Lỗi khi xóa giỏ hàng');
+                }
+                return response.text(); // hoặc .json() nếu API trả JSON
+            })
+            .then(() => {
+                showCart(); // Cập nhật lại giỏ hàng
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Không thể xóa toàn bộ giỏ hàng');
+            });
+        }
+        //Cập nhật giỏ hàng
+                function updateCartItem(event, form) {
+            event.preventDefault();
+
+            const formData = new FormData(form);
+
+            fetch('/Order/UpdateCartItem', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Lỗi khi cập nhật giỏ hàng');
+                }
+                return response.json(); // giả sử API trả {code, message}
+            })
+            .then(result => {
+                if (result.code === 0) {
+                    alert(result.message);
+                } else {
+                    showCart();
+
+                    // Đóng modal Bootstrap
+                    const modalEl = document.getElementById('dialogModal');
+                    if (modalEl) {
+                        const modal = bootstrap.Modal.getInstance(modalEl)
+                                      || new bootstrap.Modal(modalEl);
+                        modal.hide();
+                    }
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Có lỗi xảy ra khi cập nhật giỏ hàng');
+            });
+        }
+        //Tạo đơn hàng
+                function createOrder(event, form) {
+            event.preventDefault();
+
+            const formData = new FormData(form);
+
+            fetch('/Order/CreateOrder', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Lỗi khi tạo đơn hàng');
+                }
+                return response.json(); // { code, message }
+            })
+            .then(result => {
+                if (result.code === 0) {
+                    alert(result.message); // Hiển thị lỗi
+                } else {
+                    // Chuyển hướng đến trang chi tiết đơn hàng
+                    window.location.href = '/Order/Detail/' + result.code;
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                alert('Có lỗi xảy ra khi tạo đơn hàng');
+            });
+        }
+    </script>
+}

@@ -1,0 +1,52 @@
+﻿@model SV22T1020653.Models.Common.PagedResult<SV22T1020653.Models.Catalog.Product>
+@{
+    Layout = null;
+}
+
+<div class="row g-2 g-md-3">
+    @if (Model.DataItems != null && Model.DataItems.Any())
+    {
+        foreach (var item in Model.DataItems)
+        {
+            <div class="col-6 col-md-4 col-lg-2 mb-3 d-flex align-items-stretch">
+                <div class="card product-card border-0 shadow-sm w-100">
+                    <a href="~/Product/Detail/@item.ProductID" class="text-decoration-none">
+                        <div class="bg-white" style="height: 160px;">
+                            <img src="~/images/products/@(string.IsNullOrEmpty(item.Photo) ? "nophoto.png" : item.Photo)"
+                                 class="w-100 h-100 p-2" style="object-fit: contain;"
+                                 onerror="this.src='/images/products/nophoto.png';">
+                        </div>
+                    </a>
+
+                    <div class="card-body p-2 d-flex flex-column">
+                        <a href="~/Product/Detail/@item.ProductID" class="text-decoration-none text-dark">
+                            <h6 class="product-name-full mb-2">@item.ProductName</h6>
+                        </a>
+                        <div class="mt-auto">
+                            <span class="text-danger fw-bold fs-6">@item.Price.ToString("N0")đ</span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-white border-0 p-2 pt-0">
+                        <div class="d-flex align-items-center gap-1">
+                            <div class="quantity-group d-flex align-items-center">
+                                <button class="btn-qty" type="button" onclick="updateQty(@item.ProductID, -1)">-</button>
+                                <input type="number" id="qty_@item.ProductID" class="input-qty text-center" value="1" readonly>
+                                <button class="btn-qty" type="button" onclick="updateQty(@item.ProductID, 1)">+</button>
+                            </div>
+                            <button type="button" class="btn btn-shopee btn-sm flex-grow-1" onclick="addToCartWithQty(@item.ProductID)">
+                                <i class="bi bi-cart-plus fs-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12 text-center py-5 bg-white rounded shadow-sm">
+            <p class="text-muted">Không có sản phẩm nào.</p>
+        </div>
+    }
+</div>
